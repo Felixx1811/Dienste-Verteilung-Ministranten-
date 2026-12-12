@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183c32">
+<title>Ministranten-Auslosung</title>
+<style>
+:root{--green:#07112f;--green2:#111d4a;--gold:#d8b66a;--bg:#f4f6f3;--card:#fff;--muted:#66736d;--line:#e1e7e2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2923;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:white;padding:28px 18px 34px;text-align:center}
+header .cross{font-size:30px;color:#f0d99c}header h1{margin:7px 0 3px;font-size:26px}header p{margin:0;color:#dce8e1;font-size:14px}
+main{max-width:680px;margin:-16px auto 40px;padding:0 14px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #183c320b}
+h2{font-size:18px;margin:0 0 5px}.hint{font-size:13px;color:var(--muted);margin:0 0 13px}
+textarea{width:100%;min-height:130px;padding:12px;border:1px solid var(--line);border-radius:11px;font:inherit;resize:vertical}
+.service{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.service:last-child{border:0}
+.service .name{flex:1;font-weight:650}.toggle{flex:0 0 auto;min-width:76px;border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:#f2f4f2;color:#34423b;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}.toggle[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:white}.qty{display:flex;align-items:center;gap:9px}
+.qty button{width:40px;height:40px;border:1px solid var(--line);border-radius:9px;background:#f8faf8;font-size:22px;color:var(--green);cursor:pointer;touch-action:manipulation}.qty button:disabled{opacity:.35;cursor:not-allowed}
+.qty span{min-width:16px;text-align:center;font-weight:700}
+.summary{display:flex;align-items:center;justify-content:space-between;background:#eff4ef;border-radius:12px;padding:13px 15px;margin-top:15px}.summary strong{font-size:25px;color:var(--green)}
+button.primary{cursor:pointer;touch-action:manipulation;width:100%;border:0;border-radius:12px;padding:15px;background:var(--green);color:white;font-size:16px;font-weight:700;margin-top:14px}
+button.primary:active{transform:scale(.99)}button.secondary{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 14px;color:var(--green);font-weight:650}
+#results{display:none}.resultrow{display:flex;justify-content:space-between;gap:15px;padding:9px 0;border-bottom:1px solid var(--line)}.resultrow:last-child{border:0}.person{font-weight:700;color:var(--green)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.warning{background:#fff5e8;color:#805015;padding:12px;border-radius:10px;margin-top:12px;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+
+header .logo{display:block;width:88px;height:auto;max-height:128px;object-fit:contain;margin:0 auto 12px;border-radius:5px}
+@media(max-width:480px){header .logo{width:78px;max-height:112px}}
+
+</style></head>
+<body>
+<header><img class="logo" src="data:image/png;base64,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" alt="Ministrantenkreuz St. Magdalena"></header>
+<main>
+<section class="card">
+<h2>1. Anwesende Ministranten</h2><p class="hint">Namen eintragen – jeweils eine Person pro Zeile.</p>
+<textarea id="names" placeholder="z. B.&#10;Anna&#10;Ben&#10;Clara&#10;David"></textarea>
+</section>
+<section class="card">
+<h2>2. Dienste auswählen</h2><p class="hint">Dienste aktivieren und mit + / − die benötigte Anzahl einstellen.</p>
+<div id="services"></div>
+<div class="summary"><div><b>Benötigte Ministranten</b><div class="hint" style="margin:2px 0 0">Anzahl der ausgewählten Plätze</div></div><strong id="total">13</strong></div>
+<div id="warning"></div>
+<button type="button" class="primary" id="draw">🎲 Jetzt auslosen</button>
+</section>
+<section class="card">
+<h2>4. Dienste verwalten</h2>
+<p class="hint">Hier könnt ihr jeden Dienst ebenfalls unabhängig ein- oder ausschalten. Die Auswahl wird oben automatisch übernommen.</p>
+<div id="manageServices"></div>
+</section>
+<section class="card" id="results">
+<h2>3. Ergebnis</h2><p class="hint">Zufällige Verteilung – jede Person wird höchstens einmal eingeteilt.</p>
+<div id="resultList"></div>
+<div class="actions"><button type="button" class="secondary" id="copy">Ergebnis kopieren</button><button type="button" class="secondary" id="again">Neu auslosen</button></div>
+</section>
+<footer>Die Namen und Einstellungen bleiben lokal in diesem Browser gespeichert.</footer>
+</main>
+<script>
+const defaults=[["Leuchter",2],["Weihrauch",2],["Kreuz",1],["Gabenbereitung",4],["Abräumen",2],["Kollekte",2]];
+let settings=JSON.parse(localStorage.getItem("miniServices")||"null")||defaults.map(([name,count])=>({name,count,on:true}));
+const names=document.querySelector("#names"); names.value=localStorage.getItem("miniNames")||"";
+names.addEventListener("input",()=>localStorage.setItem("miniNames",names.value));
+const root=document.querySelector("#services");
+const manageRoot=document.querySelector("#manageServices");
+function save(){localStorage.setItem("miniServices",JSON.stringify(settings));}
+function makeToggle(isOn, label, onToggle){
+ const button=document.createElement("button");
+ button.type="button";
+ button.className="toggle";
+ button.textContent=isOn?"Aktiv":"Aus";
+ button.setAttribute("aria-label",label);
+ button.setAttribute("aria-pressed",String(isOn));
+ button.addEventListener("click",onToggle);
+ return button;
+}
+function render(){
+ root.replaceChildren();
+ manageRoot.replaceChildren();
+ settings.forEach((s)=>{
+  const row=document.createElement("div");row.className="service";
+  const label=document.createElement("div");label.className="name";label.textContent=s.name;
+  const toggle=makeToggle(s.on,s.name+" in der Dienstauswahl umschalten",()=>{
+    s.on=!s.on;save();render();
+  });
+  const qty=document.createElement("div");qty.className="qty";
+  const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.disabled=!s.on||s.count<=1;minus.setAttribute("aria-label",s.name+" Anzahl verringern");
+  const val=document.createElement("span");val.textContent=s.count;
+  const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.disabled=!s.on||s.count>=20;plus.setAttribute("aria-label",s.name+" Anzahl erhöhen");
+  minus.addEventListener("click",()=>{s.count--;save();render()});
+  plus.addEventListener("click",()=>{s.count++;save();render()});
+  qty.append(minus,val,plus);row.append(label,toggle,qty);root.append(row);
+
+  const manageRow=document.createElement("div");manageRow.className="service";
+  const manageLabel=document.createElement("div");manageLabel.className="name";manageLabel.textContent=s.name;
+  const status=document.createElement("span");status.className="hint";status.style.margin="0 8px 0 0";status.textContent=s.on?"Wird ausgelost":"Wird nicht ausgelost";
+  const manageToggle=makeToggle(s.on,s.name+" im Bereich Dienste verwalten umschalten",()=>{
+    s.on=!s.on;save();render();
+  });
+  manageRow.append(manageLabel,status,manageToggle);manageRoot.append(manageRow);
+ });
+ updateTotal();
+}
+function people(){return [...new Set(names.value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))]}
+function updateTotal(){const n=settings.reduce((a,s)=>a+(s.on?s.count:0),0);document.querySelector("#total").textContent=n;const p=people().length;document.querySelector("#warning").innerHTML=p&&n>p?`<div class="warning">Es werden ${n} Ministranten benötigt, aber nur ${p} unterschiedliche Namen sind eingetragen.</div>`:""}
+function draw(){
+ const p=people();
+ const active=settings.filter(s=>s.on && Number(s.count)>0);
+ const total=active.reduce((sum,s)=>sum+Number(s.count),0);
+ const results=document.querySelector("#results");
+ const list=document.querySelector("#resultList");
+ results.style.display="none";
+ list.replaceChildren();
+
+ if(p.length===0){
+   alert("Bitte zuerst mindestens einen Ministrantennamen eintragen.");
+   names.focus();
+   return;
+ }
+ if(total===0){
+   alert("Bitte mindestens einen Dienst aktivieren.");
+   return;
+ }
+ const gaben = active.find(s=>s.name==="Gabenbereitung");
+ const abraeumen = active.find(s=>s.name==="Abräumen");
+ const overlap = gaben && abraeumen ? Math.min(Number(gaben.count),Number(abraeumen.count)) : 0;
+ const uniqueNeeded = total - overlap;
+ if(uniqueNeeded>p.length){
+   alert("Es sind zu wenige Ministranten eingetragen. Auch wenn Ministranten der Gabenbereitung zusätzlich Abräumen übernehmen, werden mindestens "+uniqueNeeded+" unterschiedliche Personen benötigt. Eingetragen: "+p.length+".");
+   return;
+ }
+
+ // Fisher-Yates: zufällige Reihenfolge der anwesenden Personen.
+ const shuffled=p.slice();
+ for(let i=shuffled.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+ }
+
+ // Zuerst Gabenbereitung vergeben, danach die übrigen Dienste.
+ // Abräumen darf anschließend teilweise oder vollständig an diese Personen gehen.
+ const assignments=[];
+ const assigned=new Set();
+ const take=(count)=>{
+   const chosen=shuffled.filter(person=>!assigned.has(person)).slice(0,count);
+   chosen.forEach(person=>assigned.add(person));
+   return chosen;
+ };
+ const gabenPeople = gaben ? take(Number(gaben.count)) : [];
+ if(gaben) assignments.push({name:gaben.name,people:gabenPeople});
+
+ for(const service of active){
+   if(service===gaben || service===abraeumen) continue;
+   assignments.push({name:service.name,people:take(Number(service.count))});
+ }
+
+ if(abraeumen){
+   const fromGaben = gabenPeople.slice(0,Math.min(Number(abraeumen.count),gabenPeople.length));
+   const remaining = Number(abraeumen.count)-fromGaben.length;
+   const extra = take(remaining);
+   assignments.push({name:abraeumen.name,people:[...fromGaben,...extra]});
+ }
+
+ const allAssigned=assignments.flatMap(group=>group.people);
+ const permittedDuplicates = new Set(gabenPeople.filter(person=>
+   assignments.find(group=>group.name==="Abräumen")?.people.includes(person)
+ ));
+ const uniqueOutsideOverlap = allAssigned.filter((person,index)=> 
+   !permittedDuplicates.has(person) || assignments.find(group=>group.name==="Abräumen")?.people.indexOf(person) !== index
+ );
+ if(allAssigned.length!==total || new Set(uniqueOutsideOverlap).size!==uniqueOutsideOverlap.length){
+   alert("Die Auslosung konnte nicht korrekt erstellt werden. Bitte erneut versuchen.");
+   return;
+ }
+
+ for(const group of assignments){
+   const box=document.createElement("div");
+   box.style.padding="12px 0";
+   box.style.borderBottom="1px solid var(--line)";
+   const title=document.createElement("b");
+   title.textContent=group.name;
+   box.append(title);
+   group.people.forEach((person,i)=>{
+     const line=document.createElement("div");
+     line.className="resultrow";
+     const slot=document.createElement("span");
+     slot.textContent="Platz "+(i+1);
+     const who=document.createElement("span");
+     who.className="person";
+     who.textContent=person;
+     line.append(slot,who);
+     box.append(line);
+   });
+   list.append(box);
+ }
+ results.style.display="block";
+ results.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.querySelector("#draw").addEventListener("click",draw);document.querySelector("#again").addEventListener("click",draw);
+document.querySelector("#copy").onclick=async()=>{const text=[...document.querySelectorAll("#resultList>div")].map(b=>b.innerText).join("\n\n");try{await navigator.clipboard.writeText(text);alert("Ergebnis wurde kopiert.")}catch{alert(text)}};
+render();names.addEventListener("input",updateTotal);
+</script></body></html>
