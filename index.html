@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183c32">
+<title>Ministranten-Auslosung</title>
+<style>
+:root{--green:#183c32;--green2:#245747;--gold:#d8b66a;--bg:#f4f6f3;--card:#fff;--muted:#66736d;--line:#e1e7e2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2923;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:white;padding:28px 18px 34px;text-align:center}
+header .cross{font-size:30px;color:#f0d99c}header h1{margin:7px 0 3px;font-size:26px}header p{margin:0;color:#dce8e1;font-size:14px}
+main{max-width:680px;margin:-16px auto 40px;padding:0 14px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #183c320b}
+h2{font-size:18px;margin:0 0 5px}.hint{font-size:13px;color:var(--muted);margin:0 0 13px}
+textarea{width:100%;min-height:130px;padding:12px;border:1px solid var(--line);border-radius:11px;font:inherit;resize:vertical}
+.service{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.service:last-child{border:0}
+.service .name{flex:1;font-weight:650}.toggle{flex:0 0 auto;min-width:76px;border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:#f2f4f2;color:#53615a;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}.toggle[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:white}.qty{display:flex;align-items:center;gap:9px}
+.qty button{width:40px;height:40px;border:1px solid var(--line);border-radius:9px;background:#f8faf8;font-size:22px;color:var(--green);cursor:pointer;touch-action:manipulation}.qty button:disabled{opacity:.35;cursor:not-allowed}
+.qty span{min-width:16px;text-align:center;font-weight:700}
+.summary{display:flex;align-items:center;justify-content:space-between;background:#eff4ef;border-radius:12px;padding:13px 15px;margin-top:15px}.summary strong{font-size:25px;color:var(--green)}
+button.primary{cursor:pointer;touch-action:manipulation;width:100%;border:0;border-radius:12px;padding:15px;background:var(--green);color:white;font-size:16px;font-weight:700;margin-top:14px}
+button.primary:active{transform:scale(.99)}button.secondary{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 14px;color:var(--green);font-weight:650}
+#results{display:none}.resultrow{display:flex;justify-content:space-between;gap:15px;padding:9px 0;border-bottom:1px solid var(--line)}.resultrow:last-child{border:0}.person{font-weight:700;color:var(--green)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.warning{background:#fff5e8;color:#805015;padding:12px;border-radius:10px;margin-top:12px;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+</style></head>
+<body>
+<header><div class="cross">✝</div><h1>Ministranten-Auslosung</h1><p>Dienste fair und einfach verteilen</p></header>
+<main>
+<section class="card">
+<h2>1. Anwesende Ministranten</h2><p class="hint">Namen eintragen – jeweils eine Person pro Zeile.</p>
+<textarea id="names" placeholder="z. B.&#10;Anna&#10;Ben&#10;Clara&#10;David"></textarea>
+</section>
+<section class="card">
+<h2>2. Dienste auswählen</h2><p class="hint">Dienste aktivieren und mit + / − die benötigte Anzahl einstellen.</p>
+<div id="services"></div>
+<div class="summary"><div><b>Benötigte Ministranten</b><div class="hint" style="margin:2px 0 0">Anzahl der ausgewählten Plätze</div></div><strong id="total">13</strong></div>
+<div id="warning"></div>
+<button type="button" class="primary" id="draw">🎲 Jetzt auslosen</button>
+</section>
+<section class="card">
+<h2>4. Dienste verwalten</h2>
+<p class="hint">Hier könnt ihr jeden Dienst ebenfalls unabhängig ein- oder ausschalten. Die Auswahl wird oben automatisch übernommen.</p>
+<div id="manageServices"></div>
+</section>
+<section class="card" id="results">
+<h2>3. Ergebnis</h2><p class="hint">Zufällige Verteilung – jede Person wird höchstens einmal eingeteilt.</p>
+<div id="resultList"></div>
+<div class="actions"><button type="button" class="secondary" id="copy">Ergebnis kopieren</button><button type="button" class="secondary" id="again">Neu auslosen</button></div>
+</section>
+<footer>Die Namen und Einstellungen bleiben lokal in diesem Browser gespeichert.</footer>
+</main>
+<script>
+const defaults=[["Leuchter",2],["Weihrauch",2],["Kreuz",1],["Gabenbereitung",4],["Abräumen",2],["Kollekte",2]];
+let settings=JSON.parse(localStorage.getItem("miniServices")||"null")||defaults.map(([name,count])=>({name,count,on:true}));
+const names=document.querySelector("#names"); names.value=localStorage.getItem("miniNames")||"";
+names.addEventListener("input",()=>localStorage.setItem("miniNames",names.value));
+const root=document.querySelector("#services");
+const manageRoot=document.querySelector("#manageServices");
+function save(){localStorage.setItem("miniServices",JSON.stringify(settings));}
+function makeToggle(isOn, label, onToggle){
+ const button=document.createElement("button");
+ button.type="button";
+ button.className="toggle";
+ button.textContent=isOn?"Aktiv":"Aus";
+ button.setAttribute("aria-label",label);
+ button.setAttribute("aria-pressed",String(isOn));
+ button.addEventListener("click",onToggle);
+ return button;
+}
+function render(){
+ root.replaceChildren();
+ manageRoot.replaceChildren();
+ settings.forEach((s)=>{
+  const row=document.createElement("div");row.className="service";
+  const label=document.createElement("div");label.className="name";label.textContent=s.name;
+  const toggle=makeToggle(s.on,s.name+" in der Dienstauswahl umschalten",()=>{
+    s.on=!s.on;save();render();
+  });
+  const qty=document.createElement("div");qty.className="qty";
+  const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.disabled=!s.on||s.count<=1;minus.setAttribute("aria-label",s.name+" Anzahl verringern");
+  const val=document.createElement("span");val.textContent=s.count;
+  const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.disabled=!s.on||s.count>=20;plus.setAttribute("aria-label",s.name+" Anzahl erhöhen");
+  minus.addEventListener("click",()=>{s.count--;save();render()});
+  plus.addEventListener("click",()=>{s.count++;save();render()});
+  qty.append(minus,val,plus);row.append(label,toggle,qty);root.append(row);
+
+  const manageRow=document.createElement("div");manageRow.className="service";
+  const manageLabel=document.createElement("div");manageLabel.className="name";manageLabel.textContent=s.name;
+  const status=document.createElement("span");status.className="hint";status.style.margin="0 8px 0 0";status.textContent=s.on?"Wird ausgelost":"Wird nicht ausgelost";
+  const manageToggle=makeToggle(s.on,s.name+" im Bereich Dienste verwalten umschalten",()=>{
+    s.on=!s.on;save();render();
+  });
+  manageRow.append(manageLabel,status,manageToggle);manageRoot.append(manageRow);
+ });
+ updateTotal();
+}
+function people(){return [...new Set(names.value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))]}
+function updateTotal(){const n=settings.reduce((a,s)=>a+(s.on?s.count:0),0);document.querySelector("#total").textContent=n;const p=people().length;document.querySelector("#warning").innerHTML=p&&n>p?`<div class="warning">Es werden ${n} Ministranten benötigt, aber nur ${p} unterschiedliche Namen sind eingetragen.</div>`:""}
+function draw(){
+ const p=people();
+ const active=settings.filter(s=>s.on && Number(s.count)>0);
+ const total=active.reduce((sum,s)=>sum+Number(s.count),0);
+ const results=document.querySelector("#results");
+ const list=document.querySelector("#resultList");
+ results.style.display="none";
+ list.replaceChildren();
+
+ if(p.length===0){
+   alert("Bitte zuerst mindestens einen Ministrantennamen eintragen.");
+   names.focus();
+   return;
+ }
+ if(total===0){
+   alert("Bitte mindestens einen Dienst aktivieren.");
+   return;
+ }
+ if(total>p.length){
+   alert("Es werden "+total+" Ministranten benötigt, aber nur "+p.length+" unterschiedliche Namen sind eingetragen. Bitte Namen ergänzen oder Dienste reduzieren.");
+   return;
+ }
+
+ // Fisher-Yates: zufällige Reihenfolge der anwesenden Personen.
+ const shuffled=p.slice();
+ for(let i=shuffled.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+ }
+
+ // Jede Person wird genau einmal aus der gemischten Liste entnommen.
+ let index=0;
+ const assignments=[];
+ for(const service of active){
+   const group={name:service.name,people:[]};
+   for(let seat=0;seat<Number(service.count);seat++){
+     group.people.push(shuffled[index]);
+     index++;
+   }
+   assignments.push(group);
+ }
+
+ const allAssigned=assignments.flatMap(group=>group.people);
+ if(allAssigned.length!==total || new Set(allAssigned).size!==allAssigned.length){
+   alert("Die Auslosung konnte nicht korrekt erstellt werden. Bitte erneut versuchen.");
+   return;
+ }
+
+ for(const group of assignments){
+   const box=document.createElement("div");
+   box.style.padding="12px 0";
+   box.style.borderBottom="1px solid var(--line)";
+   const title=document.createElement("b");
+   title.textContent=group.name;
+   box.append(title);
+   group.people.forEach((person,i)=>{
+     const line=document.createElement("div");
+     line.className="resultrow";
+     const slot=document.createElement("span");
+     slot.textContent="Platz "+(i+1);
+     const who=document.createElement("span");
+     who.className="person";
+     who.textContent=person;
+     line.append(slot,who);
+     box.append(line);
+   });
+   list.append(box);
+ }
+ results.style.display="block";
+ results.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.querySelector("#draw").addEventListener("click",draw);document.querySelector("#again").addEventListener("click",draw);
+document.querySelector("#copy").onclick=async()=>{const text=[...document.querySelectorAll("#resultList>div")].map(b=>b.innerText).join("\n\n");try{await navigator.clipboard.writeText(text);alert("Ergebnis wurde kopiert.")}catch{alert(text)}};
+render();names.addEventListener("input",updateTotal);
+</script></body></html>
